@@ -1,5 +1,6 @@
 <script lang="ts">
   import Icon from "@iconify/svelte";
+  import { Button } from "$lib/components/ui/button/index";
   import ImageHeader from "$lib/components/ImageHeader.svelte";
   import MeetingCard from "$lib/components/MeetingCard.svelte";
   import * as Carousel from "$lib/components/ui/carousel/index";
@@ -151,14 +152,23 @@
       Fill out the form below to register.
     </p>
     <iframe
-      class="mx-auto mt-8 border-4 rounded border-primary"
+      class="mx-auto mt-8 w-full max-w-[350px] border-4 rounded border-primary md:max-w-6xl"
       title="Registration Form"
       src="https://docs.google.com/forms/d/e/1FAIpQLSfpkLjHZKRBSSkMHHHD1b45o8E3gmrNTBGRwpEo2C6Gxt3U5Q/viewform"
-      width={isMobile ? "350" : "650"}
       height="800"
       frameborder="0"
       marginheight="0"
       marginwidth="0">Loading…</iframe
     >
+    <Button
+      class="mt-4"
+      size="sm"
+      href="https://docs.google.com/forms/d/e/1FAIpQLSfpkLjHZKRBSSkMHHHD1b45o8E3gmrNTBGRwpEo2C6Gxt3U5Q/viewform"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      <Icon icon="solar:link-bold" data-icon="inline-start" />
+      Open in new tab
+    </Button>
   </div>
 </section>

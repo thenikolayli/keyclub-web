@@ -1,5 +1,6 @@
 <script lang="ts">
   import Icon from "@iconify/svelte";
+  import { Button } from "$lib/components/ui/button/index";
   import ImageHeader from "$lib/components/ImageHeader.svelte";
   import MeetingCard from "$lib/components/MeetingCard.svelte";
   import * as Carousel from "$lib/components/ui/carousel/index";
@@ -137,10 +138,28 @@
 >
   <div use:reveal class="w-full max-w-3xl text-center">
     <span class="font-bold-gothic text-secondary">WANT TO JOIN?</span>
-    <h2 class="mt-2 text-4xl md:text-5xl">Registration is Currently Closed</h2>
+    <h2 class="mt-2 text-4xl md:text-5xl">Registration is Open</h2>
     <p class="mx-auto mt-4 max-w-xl text-lg">
-      <span class="font-bold">Registration opens in December</span>. Reach out
-      to Sorin if you have any questions.
+      Fill out the form below to apply to be a Leadership Committee co-chair.
     </p>
+    <iframe
+      class="mx-auto mt-8 w-full max-w-[350px] border-4 rounded border-primary md:max-w-6xl"
+      title="Leadership Co-Application Form"
+      src="https://docs.google.com/forms/d/e/1FAIpQLSccibN3BiTpAH9lu7b8ripzjftMvt22dndUuYPgKvvyexdRfg/viewform?embedded=true"
+      height="800"
+      frameborder="0"
+      marginheight="0"
+      marginwidth="0">Loading…</iframe
+    >
+    <Button
+      class="mt-4"
+      size="sm"
+      href="https://docs.google.com/forms/d/e/1FAIpQLSccibN3BiTpAH9lu7b8ripzjftMvt22dndUuYPgKvvyexdRfg/viewform"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      <Icon icon="solar:link-bold" data-icon="inline-start" />
+      Open in new tab
+    </Button>
   </div>
 </section>

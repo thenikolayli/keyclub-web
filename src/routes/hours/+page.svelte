@@ -8,7 +8,6 @@
   import { onMount } from "svelte";
   import { reveal } from "$lib/reveal";
   import * as Card from "$lib/components/ui/card/index";
-  import { Separator } from "$lib/components/ui/separator";
 
   onMount(() => {
     document.title = "Hours";
@@ -153,5 +152,22 @@
         graduating class with more than 0 recorded hours.
       </p>
     {/if}
+
+    <Alert.Root class="mt-8">
+      <Icon icon="solar:info-circle-bold" class="size-7" />
+      <Alert.Title>Hours may not be up to date</Alert.Title>
+      <Alert.Description>
+        Volunteer hours are updated manually, so your latest events may not
+        appear yet. It generally takes 1–2 weeks for your event hours to show
+        up. If it's been longer than that and something is still missing, reach
+        out to us at{" "}
+        <a
+          href="mailto:jhskeyclub21@gmail.com"
+          class="font-medium text-primary underline underline-offset-2 hover:text-primary/80"
+        >
+          jhskeyclub21@gmail.com
+        </a>.
+      </Alert.Description>
+    </Alert.Root>
   </div>
 </section>
