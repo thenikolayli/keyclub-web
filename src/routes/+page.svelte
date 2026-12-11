@@ -147,9 +147,9 @@
     <div
       class="intro4 mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row"
     >
-      <Button href="#join" size="xl" class="font-semibold">
+      <!-- <Button href="#join" size="xl" class="font-semibold">
         Join Key Club
-      </Button>
+      </Button> -->
       <Button href="/hours" variant="secondary" size="xl" class="font-semibold">
         Check Your Hours
       </Button>
@@ -202,55 +202,12 @@
   </div>
 </section>
 
-<!-- Join CTA -->
-<Separator />
-<section
-  id="join"
-  class="w-full scroll-mt-24 bg-background flex flex-col text-center items-center p-8 md:p-14 min-h-150 text-foreground"
->
-  <div use:reveal>
-    <span class="font-bold-gothic text-secondary">WANT TO JOIN?</span>
-    <h2 class="mt-2 text-4xl md:text-5xl">Registration is Closed</h2>
-    <p class="mt-6 text-lg md:text-xl max-w-xl">
-      Registration closed on October 31st. It will reopen for the 27-28 school
-      year <span class="underline">next September</span>.
-    </p>
-  </div>
-  <div class="flex-1"></div>
-  <p class="mt-10 text-muted-foreground text-lg">Follow for updates</p>
-  <div class="mt-2 w-full flex justify-center gap-4">
-    <Button
-      href="https://www.instagram.com/jhskeyclub21"
-      target="_blank"
-      rel="noopener"
-      size="xl"
-      class="font-semibold"
-      variant="secondary"
-    >
-      <Icon icon="fa7-brands:instagram" class="size-10" />
-      Instagram
-    </Button>
-
-    <Button
-      href="https://groupme.com/join_group/117343192/3W7crLIS"
-      target="_blank"
-      rel="noopener"
-      size="xl"
-      class="font-semibold"
-      variant="secondary"
-    >
-      <Icon icon="thesvg:groupme" class="size-8" />
-      GroupMe
-    </Button>
-  </div>
-</section>
-
 <!-- Next General Meeting -->
 {#if nextMeeting}
   <Separator />
-  {#if nextMeeting.name!.toLowerCase().includes("december")}
+  {#if nextMeeting.name!.toLowerCase().includes("january")}
     <section
-      class="w-full bg-blue-300 scroll-mt-24 px-8 py-20 text-foreground flex flex-col items-center justify-center text-center lg:text-left"
+      class="w-full bg-kcblack scroll-mt-24 px-8 py-20 text-stone-100 flex flex-col items-center justify-center text-center lg:text-left"
       id="countdown"
     >
       <div
@@ -258,25 +215,23 @@
         class="flex flex-col max-w-6xl items-center justify-between gap-10 lg:flex-row lg:items-end"
       >
         <div class="text-center lg:text-left">
-          <span class="font-bold-gothic text-secondary">COMING UP</span>
-          <h2 class="mt-2 text-4xl md:text-5xl">
-            The December General Meeting
-          </h2>
-          <p class="mt-4 max-w-xl text-lg text-stone-600">
-            The yummiest meeting of the year
+          <span class="font-bold-gothic text-sky-300">COMING UP</span>
+          <h2 class="mt-2 text-4xl md:text-5xl">The January General Meeting</h2>
+          <p class="mt-4 max-w-xl text-lg text-sky-200/80">
+            Kick off the new year strong with Key Club
           </p>
 
           <dl
             class="mx-auto mt-8 grid max-w-md grid-cols-1 gap-x-8 gap-y-4 text-left sm:grid-cols-2 lg:mx-0 lg:max-w-none"
           >
             {#each meetingDetails as item (item.label)}
-              <div class="border-l-2 border-secondary pl-4">
+              <div class="border-l-2 border-sky-400 pl-4">
                 <dt
-                  class="font-bold-gothic text-sm uppercase tracking-wider text-secondary"
+                  class="font-bold-gothic text-sm uppercase tracking-wider text-sky-300"
                 >
                   {item.label}
                 </dt>
-                <dd class="mt-1 text-stone-600">{item.value}</dd>
+                <dd class="mt-1 text-stone-300">{item.value}</dd>
               </div>
             {/each}
           </dl>
@@ -284,14 +239,14 @@
 
         <div use:reveal class="w-full max-w-xl lg:w-auto">
           <p
-            class="font-bold-gothic mb-3 text-sm uppercase tracking-widest text-stone-600"
+            class="font-bold-gothic mb-3 text-sm uppercase tracking-widest text-sky-200/70"
           >
             Time until the meeting
           </p>
           <div class="relative grid grid-cols-4 gap-3">
             {#each countdown as unit (unit.label)}
               <div
-                class="flex z-10 flex-col items-center rounded-xl bg-secondary px-2 py-5"
+                class="flex z-10 flex-col items-center rounded-xl border border-sky-500/30 bg-sky-900 px-2 py-5"
               >
                 <span
                   class="font-[abril] text-4xl text-kcyellow tabular-nums sm:text-5xl"
@@ -299,15 +254,15 @@
                   {unit.value}
                 </span>
                 <span
-                  class="mt-1 text-xs uppercase tracking-wider text-stone-400"
+                  class="mt-1 text-xs uppercase tracking-wider text-sky-300/70"
                   >{unit.label}</span
                 >
               </div>
             {/each}
             <img
-              class="absolute -left-18 -rotate-12 size-32"
-              src="/wolfbee_festive.png"
-              alt="Festive Wolfbee"
+              class="absolute -left-24 -rotate-12 h-26"
+              src="/bee.webp"
+              alt="Key Club Bee mascot"
             />
           </div>
         </div>
@@ -315,9 +270,7 @@
     </section>
   {:else}
     <section
-      class={nextMeeting.name!.toLowerCase().includes("november")
-        ? "w-full bg-foreground scroll-mt-24 px-8 py-20 text-stone-100 flex flex-col items-center justify-center text-center lg:text-left"
-        : "w-full bg-blue-300 scroll-mt-24 px-8 py-20 text-foreground flex flex-col items-center justify-center text-center lg:text-left"}
+      class="w-full bg-red-950 scroll-mt-24 px-8 py-20 text-stone-100 flex flex-col items-center justify-center text-center lg:text-left"
       id="countdown"
     >
       <div
@@ -325,33 +278,25 @@
         class="flex flex-col max-w-6xl items-center justify-between gap-10 lg:flex-row lg:items-end"
       >
         <div class="text-center lg:text-left">
-          <span class="font-bold-gothic text-secondary">COMING UP</span>
+          <span class="font-bold-gothic text-amber-300">COMING UP</span>
           <h2 class="mt-2 text-4xl md:text-5xl">
-            {#if nextMeeting.name!.toLowerCase().includes("november")}
-              The November General Meeting
-            {:else}
-              The December General Meeting
-            {/if}
+            The February General Meeting
           </h2>
-          <p class="mt-4 max-w-xl text-lg text-stone-300">
-            {#if nextMeeting.name!.toLowerCase().includes("november")}
-              The most thankful meeting of the year
-            {:else}
-              The yummiest meeting of the year
-            {/if}
+          <p class="mt-4 max-w-xl text-lg text-amber-200/80">
+            Celebrate love and service all month long
           </p>
 
           <dl
             class="mx-auto mt-8 grid max-w-md grid-cols-1 gap-x-8 gap-y-4 text-left sm:grid-cols-2 lg:mx-0 lg:max-w-none"
           >
             {#each meetingDetails as item (item.label)}
-              <div class="border-l-2 border-kcyellow/60 pl-4">
+              <div class="border-l-2 border-amber-400 pl-4">
                 <dt
-                  class="font-bold-gothic text-sm uppercase tracking-wider text-kcyellow"
+                  class="font-bold-gothic text-sm uppercase tracking-wider text-amber-300"
                 >
                   {item.label}
                 </dt>
-                <dd class="mt-1 text-stone-100">{item.value}</dd>
+                <dd class="mt-1 text-stone-300">{item.value}</dd>
               </div>
             {/each}
           </dl>
@@ -359,16 +304,14 @@
 
         <div use:reveal class="w-full max-w-xl lg:w-auto">
           <p
-            class="font-bold-gothic mb-3 text-sm uppercase tracking-widest text-stone-400"
+            class="font-bold-gothic mb-3 text-sm uppercase tracking-widest text-amber-200/70"
           >
             Time until the meeting
           </p>
           <div class="relative grid grid-cols-4 gap-3">
             {#each countdown as unit (unit.label)}
               <div
-                class={nextMeeting.name!.toLowerCase().includes("november")
-                  ? "flex z-10 flex-col items-center rounded-xl bg-zinc-700 px-2 py-5"
-                  : "flex z-10 flex-col items-center rounded-xl bg-orange-900 px-2 py-5"}
+                class="flex z-10 flex-col items-center rounded-xl border border-amber-500/30 bg-red-900 px-2 py-5"
               >
                 <span
                   class="font-[abril] text-4xl text-kcyellow tabular-nums sm:text-5xl"
@@ -376,15 +319,15 @@
                   {unit.value}
                 </span>
                 <span
-                  class="mt-1 text-xs uppercase tracking-wider text-stone-400"
+                  class="mt-1 text-xs uppercase tracking-wider text-amber-300/70"
                   >{unit.label}</span
                 >
               </div>
             {/each}
             <img
-              class="absolute -left-18 -rotate-12 size-32"
-              src="/wolfbee_festive.png"
-              alt="Festive Wolfbee"
+              class="absolute -left-24 -rotate-12 h-26"
+              src="/bee.webp"
+              alt="Key Club Bee mascot"
             />
           </div>
         </div>
@@ -429,6 +372,49 @@
         </div>
       </a>
     {/each}
+  </div>
+</section>
+
+<!-- Join CTA -->
+<Separator />
+<section
+  id="join"
+  class="w-full scroll-mt-24 bg-background flex flex-col text-center items-center p-8 md:p-14 min-h-150 text-foreground"
+>
+  <div use:reveal>
+    <span class="font-bold-gothic text-secondary">WANT TO JOIN?</span>
+    <h2 class="mt-2 text-4xl md:text-5xl">Registration is Closed</h2>
+    <p class="mt-6 text-lg md:text-xl max-w-xl">
+      Registration closed on October 31st. It will reopen for the 27-28 school
+      year <span class="underline">next September</span>.
+    </p>
+  </div>
+  <div class="flex-1"></div>
+  <p class="mt-10 text-muted-foreground text-lg">Follow for updates</p>
+  <div class="mt-2 w-full flex justify-center gap-4">
+    <Button
+      href="https://www.instagram.com/jhskeyclub21"
+      target="_blank"
+      rel="noopener"
+      size="xl"
+      class="font-semibold"
+      variant="secondary"
+    >
+      <Icon icon="fa7-brands:instagram" class="size-10" />
+      Instagram
+    </Button>
+
+    <Button
+      href="https://groupme.com/join_group/117343192/3W7crLIS"
+      target="_blank"
+      rel="noopener"
+      size="xl"
+      class="font-semibold"
+      variant="secondary"
+    >
+      <Icon icon="thesvg:groupme" class="size-8" />
+      GroupMe
+    </Button>
   </div>
 </section>
 
