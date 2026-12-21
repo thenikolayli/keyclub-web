@@ -22,7 +22,7 @@
       <Card.Description>Enter your new password below.</Card.Description>
     </Card.Header>
 
-    <form {...resetPassword.enhance(async ({ submit }) => await submit())}>
+    <form {...resetPassword.enhance(async ({ submit }) => { await submit(); })}>
       <Card.Content class="flex flex-col gap-4">
         <!-- Hidden input for the token_hash, since the user shouldn't input it themselves -->
         <input type="hidden" name="token_hash" value={token_hash ?? ""} />

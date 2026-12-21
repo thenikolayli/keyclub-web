@@ -3,6 +3,7 @@ import * as v from "valibot";
 import { supabaseAdmin } from "$lib/db/admin";
 import { ok, fail } from "$lib/responses";
 import type { Result } from "$lib/responses";
+import { requireRole } from "$lib/auth/requireRole";
 import type { Member } from "$lib/members/types";
 import { OFFICERS } from "$env/static/private";
 import { tokenizeName, matchesAllTokens } from "$lib/members/tokenizeName";
@@ -15,6 +16,11 @@ export const ranks = form(
     limit: v.pipe(v.number(), v.integer()),
   }),
   async ({ gradYear, limit }): Promise<Result<Member[]>> => {
+    const auth = requireRole("ranks");
+    if (!auth.ok) {
+      return auth;
+    }
+
     const { data, error } = await supabaseAdmin
       .from("members")
       .select("*")

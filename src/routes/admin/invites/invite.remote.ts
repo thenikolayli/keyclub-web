@@ -3,7 +3,7 @@ import * as v from "valibot";
 import { supabaseAdmin } from "$lib/db/admin";
 import { ok, fail } from "$lib/responses";
 import type { Result } from "$lib/responses";
-import { getRequestEvent } from "$app/server";
+import { requireRole } from "$lib/auth/requireRole";
 
 export const invite = form(
   v.object({
@@ -11,6 +11,11 @@ export const invite = form(
     role: v.pipe(v.string(), v.trim(), v.nonEmpty(), v.toLowerCase()),
   }),
   async ({ email, role }): Promise<Result<null>> => {
+    const auth = requireRole("invites");
+    if (!auth.ok) {
+      return auth;
+    }
+
     const { data: profileData, error: profileError } = await supabaseAdmin
       .from("profiles")
       .select("*")
@@ -23,13 +28,6 @@ export const invite = form(
       return fail("User already exists");
     }
 
-    const event = getRequestEvent();
-    const { data: userData, error: userError } =
-      await event.locals.supabase.auth.getUser();
-    if (userError) {
-      return fail(userError.message);
-    }
-
     const { error: inviteError } =
       await supabaseAdmin.auth.admin.inviteUserByEmail(email);
     if (inviteError) {
@@ -38,7 +36,7 @@ export const invite = form(
 
     const { data: insertData, error: insertError } = await supabaseAdmin
       .from("pending_invites")
-      .upsert({ email, role, invited_by: userData.user.id });
+      .upsert({ email, role, invited_by: auth.data.id });
     if (insertError) {
       return fail(insertError.message);
     }

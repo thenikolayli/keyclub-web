@@ -19,7 +19,7 @@
       <Card.Description>Enter your credentials to continue.</Card.Description>
     </Card.Header>
 
-    <form {...signIn.enhance(async ({ submit }) => await submit())}>
+    <form {...signIn.enhance(async ({ submit }) => { await submit(); })}>
       <Card.Content class="flex flex-col gap-4">
         <div class="flex flex-col gap-1.5">
           <label for="email" class="text-sm font-medium">Email</label>

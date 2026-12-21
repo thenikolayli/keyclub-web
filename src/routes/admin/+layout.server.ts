@@ -1,5 +1,5 @@
 import type { LayoutServerLoad } from "./$types";
-import { getToolsForRole } from "$lib/auth/tools";
+import { Tools } from "$lib/auth/tools";
 import { redirect } from "@sveltejs/kit";
 
 export const load: LayoutServerLoad = async ({ locals, url }) => {
@@ -8,13 +8,8 @@ export const load: LayoutServerLoad = async ({ locals, url }) => {
     throw redirect(307, "/signin");
   }
 
-  const tools = getToolsForRole(locals.profile.role);
-  for (const tool of tools) {
-    if (
-      tool.href == url.pathname &&
-      !tool.roles.includes(locals.profile.role)
-    ) {
-      throw redirect(307, "/admin");
-    }
+  const tool = Tools.find((t) => t.href === url.pathname);
+  if (tool && !tool.roles.includes(locals.profile.role)) {
+    throw redirect(307, "/admin");
   }
 };

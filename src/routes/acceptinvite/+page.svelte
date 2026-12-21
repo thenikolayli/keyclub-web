@@ -22,7 +22,7 @@
       <Card.Description>Create your account to get started.</Card.Description>
     </Card.Header>
 
-    <form {...acceptInvite.enhance(async ({ submit }) => await submit())}>
+    <form {...acceptInvite.enhance(async ({ submit }) => { await submit(); })}>
       <Card.Content class="flex flex-col gap-4">
         <!-- Hidden input for the token_hash, since the user shouldn't input it themselves -->
         <input type="hidden" name="token_hash" value={token_hash ?? ""} />

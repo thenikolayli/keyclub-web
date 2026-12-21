@@ -2,6 +2,7 @@ import { form } from "$app/server";
 import * as v from "valibot";
 import { ok, fail } from "$lib/responses";
 import type { Result } from "$lib/responses";
+import { requireRole } from "$lib/auth/requireRole";
 import { docsUrlToId, parseBaseEvent } from "$lib/events/events";
 import { getDocsService, getCalendarService } from "$lib/google";
 import { CALENDAR_ID } from "$env/static/private";
@@ -14,6 +15,11 @@ export const calendar = form(
     url: v.pipe(v.string(), v.nonEmpty(), v.trim(), v.url()),
   }),
   async ({ url }): Promise<Result<{link: string, name: string}>> => {
+    const auth = requireRole("calendar");
+    if (!auth.ok) {
+      return auth;
+    }
+
     const idResult = docsUrlToId(url);
     if (!idResult.ok) {
       return fail(idResult.error);

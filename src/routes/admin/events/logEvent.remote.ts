@@ -8,10 +8,12 @@ import { tokenizeName, matchesAllTokens } from "$lib/members/tokenizeName";
 import type { Result } from "$lib/responses";
 import type { MemberAttendance, BaseEvent } from "$lib/events/types";
 import { fail, ok } from "$lib/responses";
+import { requireRole } from "$lib/auth/requireRole";
 
 // Logs a volunteer event from its attendance document.
-// Writes calculated hours back into the attendance doc, then appends the event to the Events sheet and
-// the member hours to the EventsMembers sheet.
+// Writes calculated hours back into the attendance doc, then writes the event to the Events sheet and
+// the member hours to the EventsMembers sheet. If an event with the same name is already in the
+// sheets, its row is overwritten in place instead of failing.
 // Returns which members were logged vs not logged.
 export const logEvent = form(
   v.object({
@@ -26,6 +28,11 @@ export const logEvent = form(
       membersNotLogged: MemberAttendance[];
     }>
   > => {
+    const auth = requireRole("events");
+    if (!auth.ok) {
+      return auth;
+    }
+
     const idResult = docsUrlToId(url);
     if (!idResult.ok) {
       return fail(idResult.error);
@@ -59,14 +66,15 @@ export const logEvent = form(
       }
     }
 
-    // Finds next empty row in the events members sheet to log new event attendance.
-    const emptyRowEventsMembersResult = await findNextEmptyRowNoDupes(
+    // Finds the existing row for this event in the events members sheet, or the
+    // next empty one if it hasn't been logged yet.
+    const eventsMembersRowResult = await findEventRow(
       sheets,
       eventsMembersSheetInfo.events,
       event.name!,
     );
-    if (!emptyRowEventsMembersResult.ok) {
-      return fail("Failed to find next empty row to log new event attendance.");
+    if (!eventsMembersRowResult.ok) {
+      return fail("Failed to find row to log event attendance.");
     }
 
     const createUpdateValuesResult = await createUpdateValues(
@@ -83,14 +91,15 @@ export const logEvent = form(
       membersNotLogged,
     } = createUpdateValuesResult.data;
 
-    // Finds next empty row in the events sheet to log new event.
-    const emptyRowEventsResult = await findNextEmptyRowNoDupes(
+    // Finds the existing row for this event in the events sheet, or the next
+    // empty one if it hasn't been logged yet.
+    const eventsRowResult = await findEventRow(
       sheets,
       eventsSheetInfo.events,
       event.name!,
     );
-    if (!emptyRowEventsResult.ok) {
-      return fail("Failed to find next empty row to log new event.");
+    if (!eventsRowResult.ok) {
+      return fail("Failed to find row to log event.");
     }
 
     // the Events sheet only has name, total hours, and attendance doc link.
@@ -108,13 +117,13 @@ export const logEvent = form(
           valueInputOption: "USER_ENTERED",
           data: [
             {
-              range: `${eventsMembersSheetInfo.sheetName}!A${emptyRowEventsMembersResult.data}:${indexToCol(
+              range: `${eventsMembersSheetInfo.sheetName}!A${eventsMembersRowResult.data}:${indexToCol(
                 eventsMembersUpdateValues.length - 1,
-              )}${emptyRowEventsMembersResult.data}`,
+              )}${eventsMembersRowResult.data}`,
               values: [eventsMembersUpdateValues],
             },
             {
-              range: `${eventsSheetInfo.sheetName}!A${emptyRowEventsResult.data}:C${emptyRowEventsResult.data}`,
+              range: `${eventsSheetInfo.sheetName}!A${eventsRowResult.data}:C${eventsRowResult.data}`,
               values: [eventsUpdateValues],
             },
           ],
@@ -143,7 +152,7 @@ async function createUpdateValues(
   eventName: string,
 ): Promise<
   Result<{
-    updateValues: (string | number | null)[];
+    updateValues: (string | number)[];
     membersLogged: MemberAttendance[];
     membersNotLogged: MemberAttendance[];
   }>
@@ -162,8 +171,10 @@ async function createUpdateValues(
   }
 
   const headerRow = namesResponse.data.values?.[0] ?? [];
-  const updateValues: (number | null)[] = new Array(headerRow.length).fill(
-    null,
+  // Empty string, not null: the Sheets API skips null cells, which would leave
+  // stale hours behind when an existing event row is overwritten.
+  const updateValues: (number | string)[] = new Array(headerRow.length).fill(
+    "",
   );
   const matched = new Set<MemberAttendance>();
 
@@ -197,9 +208,7 @@ function batchRequests(memberAttendance: MemberAttendance[]) {
 
   for (const member of memberAttendance) {
     const update = writeHoursToCell(member);
-    // Members with no logged hours are left blank in the doc
-    if (!update) continue;
-
+    // Members with no logged hours get an "X" in the doc
     requests.push({ insertText: update.insertRequest });
     if (update.deleteRequest) {
       requests.push({ deleteContentRange: update.deleteRequest });
@@ -211,11 +220,9 @@ function batchRequests(memberAttendance: MemberAttendance[]) {
 }
 
 // Writes/overwrites calculated hours into the hours cell,
-// or null if the member has no hours to write
+// or "X" when the member has no valid sign-in/sign-out time
 function writeHoursToCell(member: MemberAttendance) {
-  if (member.hours == null) return null;
-
-  const text = member.hours.toFixed(2);
+  const text = member.hours == null ? "X" : member.hours.toFixed(2);
   // If the cell is blank, just insert it
   if (member.hoursEndIndex === member.hoursStartIndex) {
     return {
@@ -235,9 +242,10 @@ function writeHoursToCell(member: MemberAttendance) {
   };
 }
 
-// Finds the next empty row of a sheet and makes sure the event isn't already
-// logged. Takes searchRange because it's used for both Events and EventsMembers.
-async function findNextEmptyRowNoDupes(
+// Finds the row of an already-logged event so it can be overwritten, or the next
+// empty row when the event is new. Takes searchRange because it's used for both
+// Events and EventsMembers. Ranges start at row 2, so index i maps to row i + 2.
+async function findEventRow(
   sheets: ReturnType<typeof getSheetsService>,
   searchRange: string,
   eventName: string,
@@ -252,13 +260,14 @@ async function findNextEmptyRowNoDupes(
     return fail("Issue fetching events from sheet while logging event.", error);
   }
 
-  for (const row of response.data.values ?? []) {
-    if (row[0] === eventName) {
-      return fail(`Event ${eventName} already logged in sheet`);
+  const rows = response.data.values ?? [];
+  for (let i = 0; i < rows.length; i++) {
+    if (rows[i][0] === eventName) {
+      return ok(String(i + 2));
     }
   }
 
-  return ok(String((response.data.values?.length ?? 0) + 2));
+  return ok(String(rows.length + 2));
 }
 
 // converts a numerical index to a column letter (1 -> A, 2 -> B, 27 -> AA, etc)
